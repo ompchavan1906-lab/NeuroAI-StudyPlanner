@@ -1973,98 +1973,51 @@ function showPage(name, btn) {
 }
 
 // ==================== STUDY PLAN (Demo - No API) ====================
-function generatePlan() {
+async function generatePlan() {
   const subject = document.getElementById('subject').value.trim();
-  const days = document.getElementById('days').value;
-  const hours = document.getElementById('hours').value;
+  const days = Number(document.getElementById('days').value);
+  const hours = Number(document.getElementById('hours').value);
   const level = document.getElementById('level').value;
   const goal = document.getElementById('goal').value;
+  const context = document.getElementById('context').value.trim();
   if (!subject) { flashInput('subject'); return; }
+  if (!Number.isInteger(days) || days < 1 || days > 90) { flashInput('days'); return; }
+  if (!Number.isInteger(hours) || hours < 1 || hours > 12) { flashInput('hours'); return; }
 
   const btn = document.getElementById('genBtn');
-  btn.disabled = true; btn.textContent = '◈ Neural Processing...';
   const out = document.getElementById('planOut');
+  btn.disabled = true;
+  btn.textContent = '◈ AI is creating your plan...';
   out.innerHTML = `<div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
     <div class="ai-output-inner loading"><div class="neural-loader">
       <div class="neural-rings"><div class="ring ring1"></div><div class="ring ring2"></div><div class="ring ring3"></div></div>
-      <div class="loader-text">SYNTHESIZING NEURAL STUDY MATRIX...</div>
+      <div class="loader-text">CONNECTING TO NEUROAI...</div>
     </div></div>`;
 
-  setTimeout(() => {
-    const totalHrs = parseInt(days) * parseInt(hours);
-    const techniques = {
-      beginner: ['Active Recall', 'Cornell Notes', 'Concept Mapping'],
-      intermediate: ['Spaced Repetition', 'Feynman Technique', 'Practice Problems'],
-      advanced: ['Interleaving', 'Elaborative Interrogation', 'Mock Tests']
-    };
-    const t = techniques[level] || techniques.intermediate;
-    const planHTML = `
-      <h3>Overview & Cognitive Strategy</h3>
-      <p>For <strong>${subject}</strong> at <strong>${level}</strong> level with a <strong>${goal}</strong> goal, the optimal approach combines structured daily sessions with active retrieval practice. Over <strong>${days} days</strong> at <strong>${hours} hours/day</strong> (${totalHrs} total hours), you will build from fundamentals to exam-ready mastery.</p>
+  try {
+    const response = await fetch('/api/study-plan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ subject, days, hours, level, goal, context })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'AI request failed. Please try again.');
+    if (!data.plan) throw new Error('AI returned an empty plan. Please try again.');
 
-      <h3>Day-by-Day Schedule</h3>
-      <ul>
-        <li><strong>Days 1–${Math.ceil(days*0.3)}:</strong> Foundation — Core concepts, definitions, and basic problem sets. Use ${t[0]}.</li>
-        <li><strong>Days ${Math.ceil(days*0.3)+1}–${Math.ceil(days*0.6)}:</strong> Deep Dive — Advanced topics, worked examples, and chapter summaries. Use ${t[1]}.</li>
-        <li><strong>Days ${Math.ceil(days*0.6)+1}–${days-1}:</strong> Practice — Past papers, mock tests, weak area revision. Use ${t[2]}.</li>
-        <li><strong>Day ${days}:</strong> Final Sprint — Light review only, key formulas, confidence building. Rest by 10 PM.</li>
-      </ul>
-
-      <h3>Priority Topics Matrix</h3>
-      <ul>
-        <li><strong>Topic 1:</strong> Core fundamentals of ${subject} — highest exam weight (30%)</li>
-        <li><strong>Topic 2:</strong> Problem-solving patterns — frequently tested (25%)</li>
-        <li><strong>Topic 3:</strong> Theoretical concepts and definitions — (20%)</li>
-        <li><strong>Topic 4:</strong> Applied case studies — (15%)</li>
-        <li><strong>Topic 5:</strong> Edge cases and exceptions — (10%)</li>
-      </ul>
-
-      <h3>Optimal Study Techniques</h3>
-      <ul>
-        <li><strong>${t[0]}:</strong> Test yourself without looking at notes — forces deep memory encoding</li>
-        <li><strong>${t[1]}:</strong> Explain concepts in simple words — reveals gaps in understanding</li>
-        <li><strong>${t[2]}:</strong> Solve problems from multiple topics back-to-back — builds exam stamina</li>
-        <li><strong>Pomodoro Method:</strong> 25-min focus blocks with 5-min breaks — use the Focus Timer tab</li>
-        <li><strong>Spaced Review:</strong> Revisit yesterday's notes for 10 min each morning</li>
-      </ul>
-
-      <h3>Daily Study Protocol</h3>
-      <ul>
-        <li><strong>7:00 AM</strong> — 10-min review of previous day's key points</li>
-        <li><strong>7:30 AM</strong> — First deep focus block (${Math.round(hours/2)} hrs): hardest topics</li>
-        <li><strong>10:30 AM</strong> — Break + hydration</li>
-        <li><strong>11:00 AM</strong> — Second focus block: practice problems</li>
-        <li><strong>1:00 PM</strong> — Lunch break (no studying)</li>
-        <li><strong>2:30 PM</strong> — Revision and flashcard review</li>
-        <li><strong>5:00 PM</strong> — Light reading, summaries</li>
-        <li><strong>10:00 PM</strong> — Stop. Sleep is non-negotiable for memory consolidation.</li>
-      </ul>
-
-      <h3>Progress Checkpoints</h3>
-      <ul>
-        <li><strong>Every 2 days:</strong> Self-quiz on covered topics — score yourself out of 10</li>
-        <li><strong>Mid-point (Day ${Math.ceil(days/2)}):</strong> Attempt a past paper under timed conditions</li>
-        <li><strong>Day ${days-2}:</strong> Full mock test — identify and fix weak areas immediately</li>
-      </ul>
-
-      <h3>Final 48-Hour Sprint</h3>
-      <ul>
-        <li><strong>Day ${days-1}:</strong> Review all summary notes, formula sheets, key definitions. No new topics.</li>
-        <li><strong>Day ${days} Morning:</strong> Light review only — 1 hour max. Eat well, hydrate, sleep early.</li>
-        <li><strong>Exam Day:</strong> Arrive 20 min early. Breathe. Trust your preparation.</li>
-      </ul>
-
-      <h3>Mindset & Performance Hacks</h3>
-      <ul>
-        <li>🧠 <strong>Implementation Intentions:</strong> "When I sit at my desk at 7 AM, I will immediately open my notes" — eliminates hesitation</li>
-        <li>⚡ <strong>Reward System:</strong> After each 2-hour block, do something enjoyable for 20 min — dopamine drives consistency</li>
-        <li>🎯 <strong>Identity Shift:</strong> Tell yourself "I am someone who masters ${subject}" — not "I am trying to study"</li>
-      </ul>`;
-
-    out.innerHTML = `<div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
-      <div class="ai-output-inner"><div class="plan-content">${planHTML}</div></div>`;
-    btn.disabled = false; btn.textContent = '⬡ Generate Neural Plan';
-  }, 2200);
+    out.innerHTML = `<div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div><div class="ai-output-inner"><div class="plan-content" id="aiPlanText"></div></div>`;
+    const planText = document.getElementById('aiPlanText');
+    planText.style.whiteSpace = 'pre-wrap';
+    planText.style.fontSize = '0.9rem';
+    planText.style.lineHeight = '1.75';
+    planText.style.color = '#8ab0bc';
+    planText.textContent = data.plan;
+  } catch (error) {
+    out.innerHTML = `<div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div><div class="ai-output-inner"><div class="insight-card"><strong>AI plan unavailable:</strong> <span id="aiErrorText"></span></div><p style="color:var(--muted);font-size:0.8rem;margin-top:12px">Start the NeuroAI Node.js server and configure your Gemini API key in the local .env file.</p></div>`;
+    document.getElementById('aiErrorText').textContent = error.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '⬡ Generate Neural Plan';
+  }
 }
 
 function clearPlan() {
