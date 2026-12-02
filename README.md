@@ -1,89 +1,74 @@
-# 🧠 NeuroAI — Study Planner & Focus Analysis System
+# NeuroAI — Study Planner & Focus Analysis System
 
-> Final Year Project | Computer Science Engineering | AI-Powered Study Tool
+A single-page study planner and focus tracker built with HTML, CSS, and vanilla JavaScript. The project includes a Gemini-powered study-plan generator through a small Node.js/Express backend.
 
----
+## Features
 
-## 🚀 How to Run in VS Code (Step by Step)
+- **AI Study Plan Generator** — create a personalized plan from subject, time available, learning level, goal, and weak areas using the Gemini API.
+- **Task Manager** — add study tasks, set priority, and track completion.
+- **Pomodoro Focus Timer** — run focus sessions with breaks.
+- **Focus Analytics** — view study-session and productivity summaries.
+- **Local persistence** — tasks and session data are saved in browser LocalStorage.
+- **NeuroBot visual** — cursor-following robot animation.
+- Responsive futuristic interface with animated starfield.
 
-### Method 1 — Live Server Extension (RECOMMENDED for Presentation)
+## Tech Stack
 
-1. Open **VS Code**
-2. Open this folder: `File → Open Folder → Select NeuroAI_StudyPlanner`
-3. Install extension: Press `Ctrl+Shift+X` → Search **"Live Server"** → Install
-4. Right-click on `index.html` in the Explorer panel
-5. Click **"Open with Live Server"**
-6. Browser will open automatically at `http://127.0.0.1:5500`
-7. ✅ Project is LIVE!
+- HTML5, CSS3
+- Vanilla JavaScript (ES6+)
+- Node.js 18+ and Express
+- Google Gemini Developer API (AI plan generation)
+- LocalStorage, Canvas API, Web Notifications API
 
-### Method 2 — Direct Browser Open
+## Run locally
 
-1. Just double-click `index.html`
-2. It will open in your default browser
-3. ✅ Done!
+1. Install **Node.js 18 or newer**.
+2. Clone or download this repository and open its folder in VS Code.
+3. Open a terminal in the project folder and install dependencies:
 
----
+   ```bash
+   npm install
+   ```
 
-## 📁 Project Structure
+4. Copy `.env.example` to a new file named `.env`.
+5. Create a Gemini API key in [Google AI Studio](https://aistudio.google.com/app/apikey) and place it in `.env`:
+
+   ```env
+   GEMINI_API_KEY=your_actual_api_key
+   GEMINI_MODEL=gemini-3.8-flash
+   PORT=3000
+   ```
+
+6. Start the application:
+
+   ```bash
+   npm start
+   ```
+
+7. Open [http://localhost:3000](http://localhost:3000).
+
+**Security:** Never commit your real `.env` file or expose the Gemini API key in browser-side JavaScript. The key is read by the server. `.env` is excluded by `.gitignore`.
+
+## Project structure
 
 ```
-NeuroAI_StudyPlanner/
-│
-├── index.html          ← Main application (entire project)
-└── README.md           ← This file
+NeuroAI-StudyPlanner/
+├── index.html       # Frontend app (HTML, CSS, browser JavaScript)
+├── server.js        # Express backend and Gemini API endpoint
+├── package.json     # Node dependencies and scripts
+├── .env.example    # Environment variable template (no real key)
+├── .gitignore
+└── README.md
 ```
 
-> **Note:** This is a single-file application. All CSS, JavaScript, and HTML are in `index.html`. No external dependencies needed except internet for AI features.
+## AI usage and limits
 
----
+The study-plan generator sends the entered study details to the Gemini API from the backend. Gemini API free-tier availability and quotas depend on the selected model, region, and current Google AI Studio terms. The app does not guarantee unlimited free requests.
 
-## 🌟 Features to Show in Presentation
+## Project status
 
-| Module | What to Demo |
-|--------|-------------|
-| **AI Planner** | Enter subject → Click Generate → Show AI plan |
-| **Task Manager** | Add tasks with priority → Mark complete |
-| **Focus Timer** | Start Pomodoro timer → Show ring animation |
-| **Analytics** | Show charts and focus score |
-| **Recommendations** | Enter subject + style → Get AI strategy cards |
-| **NeuroBot** | Move mouse → Robot eyes follow cursor |
+This is an academic portfolio project. AI study-plan generation requires a configured API key and an internet connection. Other planner features run in the browser.
 
----
+## Author
 
-## 🤖 AI Features
-
-- Powered by **Claude Sonnet (Anthropic API)**
-- **Study Plan Generator** — 8-section personalized study plan
-- **Recommendation Engine** — 6 strategy cards based on learning style
-- Internet connection required for AI features
-
----
-
-## 🛠️ Technologies Used
-
-| Technology | Purpose |
-|-----------|---------|
-| HTML5 | Structure |
-| CSS3 (Animations, Variables, Grid) | Futuristic UI |
-| Vanilla JavaScript (ES6+) | Logic & Interactivity |
-| Claude API (Anthropic) | AI Intelligence |
-| Canvas API | Starfield Animation |
-| LocalStorage | Data Persistence |
-| Web Notifications API | Timer Alerts |
-
----
-
-## 🎤 Viva Points to Mention
-
-1. **Single-page application** — no frameworks, pure HTML/CSS/JS
-2. **AI integration** via REST API call to Anthropic Claude
-3. **Pomodoro technique** implementation with session analytics
-4. **Real-time focus tracking** — sessions, minutes, weekly heatmap
-5. **Responsive design** — works on desktop and mobile
-6. **Data persistence** via browser localStorage
-7. **NeuroBot** — cursor-tracking robot with 3D head rotation
-8. **2050 UI aesthetic** — custom cursor, starfield, neon glow system
-
----
-
-Made with 🧠 NeuroAI System | CSE Final Year Project
+**Om Chavan** — B.Tech Computer Science & Engineering
